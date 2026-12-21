@@ -1,0 +1,481 @@
+#!/usr/bin/env python3
+"""biz 사이트 「실무 소식」 게시판 빌드 스크립트. 표준 라이브러리만 사용.
+
+posts_src/*.md (머리말 YAML 유사 + 본문)를 읽어
+  - 검수상태(review_status)가 "통과"인 글만 -> biz/posts/<슬러그>/index.html
+  - --preview 옵션을 주면 "대기" 글도 포함해 preview/posts/... 에 생성(커밋 대상 아님)
+목록 페이지(biz/posts/index.html 또는 preview/posts/index.html), sitemap.xml,
+홈(biz/index.html)의 최신글 3개, 전체 메뉴의 "실무 소식" 링크를 함께 처리한다.
+
+사용법:
+  python3 tools/build_posts.py            # 통과 글만 정식 빌드 (biz/ 아래)
+  python3 tools/build_posts.py --preview  # 대기 글 포함 미리보기 (preview/ 아래, git 커밋 안 함)
+"""
+import re
+import sys
+import shutil
+from pathlib import Path
+from datetime import datetime
+
+ROOT = Path(__file__).resolve().parent.parent
+POSTS_SRC = ROOT / "posts_src"
+BIZ = ROOT / "biz"
+SITE_BASE = "https://busansanjaenomusa.github.io/biz"
+
+NAV_HTML = """    <nav class="nav" aria-label="주요 메뉴">
+      <a href="/biz/"{home_cur}>홈</a>
+      <a href="/biz/about/"{about_cur}>소개</a>
+      <a href="/biz/guides/"{guides_cur}>실무 가이드</a>
+      <a href="/biz/posts/"{posts_cur}>실무 소식</a>
+      <a href="/biz/privacy/"{privacy_cur}>개인정보 안내</a>
+      <a class="cta" href="https://busansanjaenomusa.github.io/counsel/">상담 문의</a>
+    </nav>"""
+
+FOOTER_NAV = """    <nav aria-label="바닥글 메뉴">
+      <a href="/biz/">홈</a>
+      <a href="/biz/about/">소개</a>
+      <a href="/biz/guides/">실무 가이드</a>
+      <a href="/biz/posts/">실무 소식</a>
+      <a href="/biz/privacy/">개인정보 안내</a>
+      <a href="https://busansanjaenomusa.github.io/">근로자 상담 사이트</a>
+    </nav>"""
+
+HEADER_FOOTER_CSS_LINK = '<link rel="stylesheet" href="/biz/assets/style.css">'
+
+
+def parse_front_matter(text):
+    """'---\\nkey: value\\n---\\n본문' 형식의 간단한 머리말 파서(표준 라이브러리만)."""
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", text, re.S)
+    if not m:
+        raise ValueError("머리말(---) 형식이 아닙니다")
+    meta_raw, body = m.group(1), m.group(2)
+    meta = {}
+    for line in meta_raw.splitlines():
+        line = line.strip()
+        if not line or ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        meta[k.strip()] = v.strip()
+    return meta, body.strip()
+
+
+def md_inline(text):
+    """최소 인라인 마크다운: **bold**, 링크는 이미 <a>로 본문에 직접 씀."""
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    return text
+
+
+def md_to_html(body):
+    """아주 단순한 마크다운 -> HTML 변환(표준 라이브러리만, 이 사이트 본문 패턴 전용).
+    지원: ## 제목, 순서없는 리스트(-), 체크리스트(- [ ]), 1. 2. 3. 순서 리스트,
+    문단, 이미 HTML인 <div class="source-box">...</div>/<p> 블록은 그대로 통과."""
+    lines = body.split("\n")
+    html = []
+    i = 0
+    in_ul = False
+    in_ol = False
+    in_check = False
+
+    def close_lists():
+        nonlocal in_ul, in_ol, in_check
+        if in_ul:
+            html.append("</ul>")
+            in_ul = False
+        if in_ol:
+            html.append("</ol>")
+            in_ol = False
+        if in_check:
+            html.append("</ul>")
+            in_check = False
+
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+
+        if stripped.startswith("<"):
+            # 이미 작성된 raw HTML 블록(source-box, p 등) — 그대로 통과
+            close_lists()
+            html.append(line)
+            i += 1
+            continue
+
+        if stripped.startswith("## "):
+            close_lists()
+            html.append(f"<h2>{md_inline(stripped[3:].strip())}</h2>")
+            i += 1
+            continue
+
+        if re.match(r"^-\s*\[\s?\]\s", stripped):
+            if not in_check:
+                close_lists()
+                html.append('<ul class="checklist">')
+                in_check = True
+            item = re.sub(r"^-\s*\[\s?\]\s", "", stripped)
+            html.append(f"<li>{md_inline(item)}</li>")
+            i += 1
+            continue
+
+        if stripped.startswith("- "):
+            if not in_ul:
+                close_lists()
+                html.append('<ul class="checklist">')
+                in_ul = True
+            html.append(f"<li>{md_inline(stripped[2:].strip())}</li>")
+            i += 1
+            continue
+
+        if re.match(r"^\d+\.\s", stripped):
+            if not in_ol:
+                close_lists()
+                html.append("<ol>")
+                in_ol = True
+            item = re.sub(r"^\d+\.\s", "", stripped)
+            html.append(f"<li>{md_inline(item)}</li>")
+            i += 1
+            continue
+
+        if stripped == "":
+            close_lists()
+            i += 1
+            continue
+
+        # 일반 문단
+        close_lists()
+        html.append(f"<p>{md_inline(stripped)}</p>")
+        i += 1
+
+    close_lists()
+    return "\n        ".join(html)
+
+
+def load_posts():
+    posts = []
+    for f in sorted(POSTS_SRC.glob("*.md")):
+        if f.name.upper() == "README.MD":
+            continue
+        text = f.read_text(encoding="utf-8")
+        meta, body = parse_front_matter(text)
+        slug = f.stem[11:] if re.match(r"^\d{4}-\d{2}-\d{2}-", f.stem) else f.stem
+        meta["slug"] = slug
+        meta["body_html"] = md_to_html(body)
+        posts.append(meta)
+    posts.sort(key=lambda p: p.get("date", ""), reverse=True)
+    return posts
+
+
+def nav_html(current):
+    cur = {"home": "", "about": "", "guides": "", "posts": "", "privacy": ""}
+    cur[current] = ' aria-current="page"'
+    return NAV_HTML.format(
+        home_cur=cur["home"], about_cur=cur["about"], guides_cur=cur["guides"],
+        posts_cur=cur["posts"], privacy_cur=cur["privacy"],
+    )
+
+
+def page_shell(title, description, canonical, current_nav, body_main, extra_head=""):
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{canonical}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:locale" content="ko_KR">
+{HEADER_FOOTER_CSS_LINK}
+<link rel="icon" href="data:,">
+{extra_head}</head>
+<body>
+<div class="notice-top">사업주·인사담당자용 실무 안내 사이트입니다 · 근로자 상담은 <a href="https://busansanjaenomusa.github.io/">busansanjaenomusa.github.io</a>에서 받습니다</div>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/biz/">
+      <strong>부산산재노무사 사업주 실무<span class="badge">BIZ</span></strong>
+      <span>공인노무사 신명석 · 대신노무법인 송정</span>
+    </a>
+{nav_html(current_nav)}
+  </div>
+</header>
+
+<main id="main">
+{body_main}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap cols">
+    <div>
+      <p><strong>대신노무법인 송정</strong></p>
+      <p>부산광역시 강서구 녹산산단232로 38-26 · 부산진해경제자유구역청 304호</p>
+      <p>운영: 공인노무사 신명석 · 전화 051-832-7227</p>
+    </div>
+{FOOTER_NAV}
+  </div>
+</footer>
+</body>
+</html>"""
+
+
+def render_post(post, base_url):
+    main = f"""  <section class="article-head wrap">
+    <p class="kicker">실무 소식 · {post.get('category', '')}</p>
+    <h1>{post['title']}</h1>
+    <p class="summary">{post.get('summary', '')}</p>
+  </section>
+
+  <section class="section">
+    <div class="read">
+      <div class="prose">
+
+        {post['body_html']}
+
+      </div>
+
+      <div class="guide-nav">
+        <span></span>
+        <a href="{base_url}/posts/">← 실무 소식 목록으로</a>
+      </div>
+    </div>
+  </section>"""
+    canonical = f"{base_url}/posts/{post['slug']}/"
+    return page_shell(
+        f"{post['title']} | 부산산재노무사 사업주 실무",
+        post.get("summary", ""),
+        canonical,
+        "posts",
+        main,
+    )
+
+
+def render_post_list(posts, base_url, preview=False):
+    if posts:
+        cards = []
+        for idx, p in enumerate(posts, 1):
+            cards.append(f"""        <a class="card" href="{base_url}/posts/{p['slug']}/">
+          <span class="num">{idx}</span>
+          <h3>{p['title']}</h3>
+          <p>{p.get('summary', '')}</p>
+        </a>""")
+        grid = "\n".join(cards)
+        list_block = f'      <div class="grid">\n{grid}\n      </div>'
+    else:
+        list_block = '      <p class="muted">아직 게시된 글이 없습니다. 준비 중입니다.</p>'
+
+    preview_notice = ""
+    if preview:
+        preview_notice = '  <p class="muted">⚠ 미리보기 빌드 — 검수 「대기」 글을 포함합니다. 이 폴더는 커밋 대상이 아닙니다.</p>\n'
+
+    main = f"""  <section class="article-head wrap">
+    <p class="kicker">실무 소식</p>
+    <h1>사업주 실무 소식</h1>
+    <p class="summary">노무사·봇이 사업주 눈높이에서 정리한 실무 Q&A를 올립니다. 글마다 검수 후 게시됩니다.</p>
+{preview_notice}  </section>
+
+  <section class="section">
+    <div class="wrap">
+{list_block}
+    </div>
+  </section>"""
+    return page_shell(
+        "실무 소식 | 부산산재노무사 사업주 실무",
+        "사업주·인사담당자를 위한 노무 실무 Q&A 게시판입니다.",
+        f"{base_url}/posts/",
+        "posts",
+        main,
+    )
+
+
+def update_home_latest_posts(home_html, posts, base_url):
+    """홈 index.html에 메뉴 nav를 교체하고, 최신 글 3개 섹션을 삽입/갱신한다."""
+    # 1) nav 교체 (home 활성)
+    home_html = re.sub(
+        r'    <nav class="nav" aria-label="주요 메뉴">.*?</nav>',
+        nav_html("home"), home_html, count=1, flags=re.S,
+    )
+    # 2) footer nav 교체
+    home_html = re.sub(
+        r'    <nav aria-label="바닥글 메뉴">.*?</nav>',
+        FOOTER_NAV, home_html, count=1, flags=re.S,
+    )
+    # 3) 최신 글 섹션 삽입/갱신 (마커 주석 사이)
+    start_marker = "<!-- POSTS_LATEST_START -->"
+    end_marker = "<!-- POSTS_LATEST_END -->"
+    if posts:
+        cards = []
+        for idx, p in enumerate(posts[:3], 1):
+            cards.append(f"""        <a class="card" href="{base_url}/posts/{p['slug']}/">
+          <span class="num">{idx}</span>
+          <h3>{p['title']}</h3>
+          <p>{p.get('summary', '')}</p>
+        </a>""")
+        grid = "\n".join(cards)
+        section = f"""{start_marker}
+  <section class="section">
+    <div class="wrap">
+      <h2 class="title">실무 소식 최신 글</h2>
+      <div class="grid">
+{grid}
+      </div>
+      <p class="meta"><a href="{base_url}/posts/">실무 소식 전체 보기 →</a></p>
+    </div>
+  </section>
+{end_marker}"""
+    else:
+        section = f"""{start_marker}
+  <section class="section">
+    <div class="wrap">
+      <h2 class="title">실무 소식</h2>
+      <p class="muted">아직 게시된 글이 없습니다. 준비 중입니다. <a href="{base_url}/posts/">실무 소식 바로가기</a></p>
+    </div>
+  </section>
+{end_marker}"""
+
+    if start_marker in home_html:
+        home_html = re.sub(
+            re.escape(start_marker) + r".*?" + re.escape(end_marker),
+            section, home_html, count=1, flags=re.S,
+        )
+    else:
+        # </main> 앞에 삽입
+        home_html = home_html.replace("</main>", section + "\n</main>", 1)
+    return home_html
+
+
+def update_nav_in_static_pages(html):
+    """about/guides/privacy/가이드 글 등 기존 정적 페이지의 nav·footer에 '실무 소식' 링크만 추가."""
+    if "/biz/posts/" in html:
+        return html  # 이미 추가됨
+    # nav 안 '/biz/guides/' 링크 뒤에 '실무 소식' 삽입(현재 활성 표시는 보존)
+    def add_to_nav(m):
+        block = m.group(0)
+        if "/biz/posts/" in block:
+            return block
+        insert_after = re.search(r'(<a href="/biz/guides/"[^>]*>실무 가이드</a>\n)', block)
+        if insert_after:
+            idx = insert_after.end()
+            return block[:idx] + '      <a href="/biz/posts/">실무 소식</a>\n' + block[idx:]
+        return block
+
+    html = re.sub(r'<nav class="nav"[^>]*>.*?</nav>', add_to_nav, html, count=1, flags=re.S)
+
+    def add_to_footer(m):
+        block = m.group(0)
+        if "/biz/posts/" in block:
+            return block
+        insert_after = re.search(r'(<a href="/biz/guides/">실무 가이드</a>\n)', block)
+        if insert_after:
+            idx = insert_after.end()
+            return block[:idx] + '      <a href="/biz/posts/">실무 소식</a>\n' + block[idx:]
+        return block
+
+    html = re.sub(r'<nav aria-label="바닥글 메뉴">.*?</nav>', add_to_footer, html, count=1, flags=re.S)
+    return html
+
+
+def patch_existing_static_pages(biz_dir):
+    """about/, guides/ (목록+각 글), privacy/ 페이지에 '실무 소식' nav 링크만 추가. 본문은 건드리지 않음."""
+    targets = []
+    for sub in ["about/index.html", "guides/index.html", "privacy/index.html"]:
+        p = biz_dir / sub
+        if p.exists():
+            targets.append(p)
+    for p in biz_dir.glob("guides/*/index.html"):
+        targets.append(p)
+    changed = []
+    for p in targets:
+        html = p.read_text(encoding="utf-8")
+        new_html = update_nav_in_static_pages(html)
+        if new_html != html:
+            p.write_text(new_html, encoding="utf-8")
+            changed.append(str(p.relative_to(biz_dir.parent)))
+    return changed
+
+
+def build_sitemap(biz_dir, posts, preview=False):
+    if preview:
+        return  # 미리보기는 sitemap 갱신 안 함
+    urls = [
+        f"{SITE_BASE}/",
+        f"{SITE_BASE}/about/",
+        f"{SITE_BASE}/guides/",
+        f"{SITE_BASE}/guides/labor-contract/",
+        f"{SITE_BASE}/guides/four-insurances/",
+        f"{SITE_BASE}/guides/annual-leave/",
+        f"{SITE_BASE}/guides/severance-pay/",
+        f"{SITE_BASE}/guides/dismissal-procedure/",
+        f"{SITE_BASE}/posts/",
+    ]
+    for p in posts:
+        urls.append(f"{SITE_BASE}/posts/{p['slug']}/")
+    urls.append(f"{SITE_BASE}/privacy/")
+
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        lines.append(f"  <url><loc>{u}</loc></url>")
+    lines.append("</urlset>")
+    (biz_dir / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main():
+    preview = "--preview" in sys.argv
+    all_posts = load_posts()
+
+    if preview:
+        posts = all_posts  # 대기 포함 전체
+        out_dir = ROOT / "preview" / "biz"
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        # 기존 biz/ 정적 자산을 preview로 복사해 메뉴·스타일 그대로 확인 가능하게 함
+        for item in BIZ.iterdir():
+            dest = out_dir / item.name
+            if item.is_dir():
+                shutil.copytree(item, dest, dirs_exist_ok=True)
+            else:
+                shutil.copy2(item, dest)
+        base_url = "/biz"  # 링크는 실제 배포 경로와 동일하게 생성(상대 확인용)
+        posts_dir = out_dir / "posts"
+    else:
+        posts = [p for p in all_posts if p.get("review_status") == "통과"]
+        posts_dir = BIZ / "posts"
+        base_url = SITE_BASE
+
+    posts_dir.mkdir(parents=True, exist_ok=True)
+    for p in posts:
+        pdir = posts_dir / p["slug"]
+        pdir.mkdir(parents=True, exist_ok=True)
+        (pdir / "index.html").write_text(render_post(p, base_url), encoding="utf-8")
+
+    (posts_dir / "index.html").write_text(render_post_list(posts, base_url, preview=preview), encoding="utf-8")
+
+    if preview:
+        home_path = (ROOT / "preview" / "biz" / "index.html")
+    else:
+        home_path = BIZ / "index.html"
+    home_html = home_path.read_text(encoding="utf-8")
+    home_html = update_home_latest_posts(home_html, posts, base_url)
+    home_path.write_text(home_html, encoding="utf-8")
+
+    if preview:
+        preview_biz = ROOT / "preview" / "biz"
+        patch_existing_static_pages(preview_biz)
+    else:
+        changed = patch_existing_static_pages(BIZ)
+        build_sitemap(BIZ, posts, preview=False)
+
+    print(f"{'[preview] ' if preview else ''}posts 처리: {len(posts)}편 (전체 소스 {len(all_posts)}편 중)")
+    for p in posts:
+        print(f"  - {p['slug']} ({p.get('review_status')}) {p['title']}")
+    if preview:
+        print(f"미리보기 결과: {ROOT / 'preview' / 'biz'} (커밋 대상 아님)")
+    else:
+        print(f"정식 빌드 완료: {BIZ}")
+
+
+if __name__ == "__main__":
+    main()
