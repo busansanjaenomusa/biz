@@ -21,6 +21,9 @@ ROOT = Path(__file__).resolve().parent.parent
 POSTS_SRC = ROOT / "posts_src"
 BIZ = ROOT / "biz"
 SITE_BASE = "https://busansanjaenomusa.github.io/biz"
+IMAGES_DIRNAME = "images"
+# prep_image.sh가 만드는 그림의 고정 크기(3:2, 가로 1600px) — <img width/height>에 사용.
+IMAGE_W, IMAGE_H = 1600, 1067
 
 # 분류는 이 5개로 고정한다 (한글 이름 -> 주소용 영문 슬러그). 순서가 메뉴·목록 노출 순서.
 CATEGORIES = [
@@ -159,6 +162,20 @@ def md_to_html(body):
     return "\n        ".join(html)
 
 
+def resolve_post_image(meta, fname):
+    """머리말 image 항목을 검사해 유효하면 절대경로 없는 사이트 내 경로(/biz/posts/images/<슬러그>.jpg)를 meta['image_url']에 채운다.
+    없거나 파일이 없으면 경고만 출력하고 그림 없이 진행(빌드 실패 아님)."""
+    image_name = meta.get("image", "").strip()
+    if not image_name:
+        return
+    img_path = BIZ / "posts" / IMAGES_DIRNAME / image_name
+    if not img_path.exists():
+        print(f"[경고] {fname}: image '{image_name}' 파일이 biz/posts/{IMAGES_DIRNAME}/ 에 없습니다 — 그림 없이 빌드합니다.")
+        return
+    meta["image_url"] = f"/biz/posts/{IMAGES_DIRNAME}/{image_name}"
+    meta["image_alt"] = meta.get("image_alt", "").strip() or meta.get("title", "")
+
+
 def load_posts():
     posts = []
     for f in sorted(POSTS_SRC.glob("*.md")):
@@ -177,6 +194,7 @@ def load_posts():
                 f"허용되는 분류 5개 중 하나만 쓸 수 있습니다: {allowed}"
             )
         meta["category_slug"] = CATEGORY_TO_SLUG[category]
+        resolve_post_image(meta, f.name)
         posts.append(meta)
     posts.sort(key=lambda p: p.get("date", ""), reverse=True)
     return posts
@@ -191,7 +209,14 @@ def nav_html(current):
     )
 
 
-def page_shell(title, description, canonical, current_nav, body_main, extra_head=""):
+def page_shell(title, description, canonical, current_nav, body_main, extra_head="", image_url=None):
+    image_meta = ""
+    if image_url:
+        abs_image = image_url if image_url.startswith("http") else f"{SITE_BASE.rsplit('/biz', 1)[0]}{image_url}"
+        image_meta = f"""<meta property="og:image" content="{abs_image}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{abs_image}">
+"""
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -205,7 +230,7 @@ def page_shell(title, description, canonical, current_nav, body_main, extra_head
 <meta property="og:description" content="{description}">
 <meta property="og:url" content="{canonical}">
 <meta property="og:locale" content="ko_KR">
-{HEADER_FOOTER_CSS_LINK}
+{image_meta}{HEADER_FOOTER_CSS_LINK}
 <link rel="icon" href="data:,">
 {extra_head}</head>
 <body>
@@ -260,9 +285,17 @@ def render_post(post, base_url):
     if asof:
         meta_bits.append(f"기준시점: {asof}")
     meta_line = f'\n    <p class="asof">{" · ".join(meta_bits)}</p>' if meta_bits else ""
+    image_url = post.get("image_url")
+    hero_img = ""
+    if image_url:
+        alt = post.get("image_alt", post.get("title", ""))
+        hero_img = f"""
+    <div class="hero-img-wrap">
+      <img src="{image_url}" width="{IMAGE_W}" height="{IMAGE_H}" alt="{alt}">
+    </div>"""
     main = f"""  <section class="article-head wrap">
     <p class="kicker">실무 소식 · {cat_label}</p>
-    <h1>{post['title']}</h1>
+    <h1>{post['title']}</h1>{hero_img}
     <p class="summary">{post.get('summary', '')}</p>{meta_line}
   </section>
 
@@ -287,13 +320,27 @@ def render_post(post, base_url):
         canonical,
         "posts",
         main,
+        image_url=image_url,
     )
 
 
 def _post_cards(posts, base_url):
     cards = []
     for idx, p in enumerate(posts, 1):
-        cards.append(f"""        <a class="card" href="{base_url}/posts/{p['slug']}/">
+        image_url = p.get("image_url")
+        if image_url:
+            alt = p.get("image_alt", p.get("title", ""))
+            thumb = f"""<span class="thumb-wrap"><img src="{image_url}" width="{IMAGE_W}" height="{IMAGE_H}" alt="{alt}" loading="lazy"></span>
+          <span class="card-body">
+          <span class="num">{idx}</span>
+          <h3>{p['title']}</h3>
+          <p>{p.get('summary', '')}</p>
+          </span>"""
+            cards.append(f"""        <a class="card has-thumb" href="{base_url}/posts/{p['slug']}/">
+          {thumb}
+        </a>""")
+        else:
+            cards.append(f"""        <a class="card" href="{base_url}/posts/{p['slug']}/">
           <span class="num">{idx}</span>
           <h3>{p['title']}</h3>
           <p>{p.get('summary', '')}</p>
@@ -380,14 +427,7 @@ def update_home_latest_posts(home_html, posts, base_url):
     start_marker = "<!-- POSTS_LATEST_START -->"
     end_marker = "<!-- POSTS_LATEST_END -->"
     if posts:
-        cards = []
-        for idx, p in enumerate(posts[:3], 1):
-            cards.append(f"""        <a class="card" href="{base_url}/posts/{p['slug']}/">
-          <span class="num">{idx}</span>
-          <h3>{p['title']}</h3>
-          <p>{p.get('summary', '')}</p>
-        </a>""")
-        grid = "\n".join(cards)
+        grid = _post_cards(posts[:3], base_url)
         section = f"""{start_marker}
   <section class="section">
     <div class="wrap">
