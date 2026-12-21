@@ -5,6 +5,8 @@ category: 근로계약·채용
 summary: 상시근로자 4명 이하 사업장에는 근로기준법 중 일부 조항만 적용됩니다. 적용되는 것과 적용되지 않는 것을 나눠 정리합니다.
 asof: 2026-12
 review_status: 대기
+image: under-five-exemptions.jpg
+image_alt: 서류철이 놓인 둥근 회의 테이블과 그 주위의 원목 의자 네 개
 ---
 
 ## Q. 직원이 4명뿐인데 근로기준법을 다 지켜야 하나요?

@@ -5,6 +5,8 @@ category: 해고·퇴직
 summary: 수습기간이라고 해고가 자유롭거나 임금을 마음대로 깎을 수 있는 것은 아닙니다. 해고예고와 최저임금 감액 요건을 구분해 정리합니다.
 asof: 2026-12
 review_status: 대기
+image: probation-dismissal.jpg
+image_alt: 짙은 원목 책상 위에 놓인 서류 봉투와 금색 클립이 달린 송록색 펜
 ---
 
 ## Q. 수습 중인 직원은 해고예고 없이 바로 내보내도 되나요?
