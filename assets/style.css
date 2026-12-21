@@ -117,6 +117,7 @@ h2.title { font-size: 24px; margin: 0 0 20px; }
 .article-head .kicker { color: var(--brand); font-weight: 700; font-size: 14px; letter-spacing: .02em; }
 .article-head h1 { font-size: clamp(25px, 4vw, 32px); margin: 8px 0 12px; }
 .article-head .summary { font-size: 17px; color: var(--muted); margin: 0 0 8px; }
+.article-head .asof { font-size: 14px; color: var(--muted); margin: 0 0 4px; }
 .prose { font-size: 17px; line-height: 1.85; padding-bottom: 16px; }
 .prose h2 { font-size: 22px; margin: 2em 0 .6em; border-left: 4px solid var(--brand); padding-left: 10px; }
 .prose h3 { font-size: 19px; margin: 1.6em 0 .5em; }
