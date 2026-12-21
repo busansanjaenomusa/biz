@@ -129,7 +129,7 @@ def md_to_html(body):
         if stripped.startswith("- "):
             if not in_ul:
                 close_lists()
-                html.append('<ul class="checklist">')
+                html.append('<ul>')
                 in_ul = True
             html.append(f"<li>{md_inline(stripped[2:].strip())}</li>")
             i += 1
@@ -252,10 +252,18 @@ def render_post(post, base_url):
     cat_name = post.get("category", "")
     cat_slug = post.get("category_slug", "")
     cat_label = f'<a href="{base_url}/posts/category/{cat_slug}/">{cat_name}</a>' if cat_slug else cat_name
+    date = post.get("date", "")
+    asof = post.get("asof", "")
+    meta_bits = []
+    if date:
+        meta_bits.append(f"게시일: {date}")
+    if asof:
+        meta_bits.append(f"기준시점: {asof}")
+    meta_line = f'\n    <p class="asof">{" · ".join(meta_bits)}</p>' if meta_bits else ""
     main = f"""  <section class="article-head wrap">
     <p class="kicker">실무 소식 · {cat_label}</p>
     <h1>{post['title']}</h1>
-    <p class="summary">{post.get('summary', '')}</p>
+    <p class="summary">{post.get('summary', '')}</p>{meta_line}
   </section>
 
   <section class="section">

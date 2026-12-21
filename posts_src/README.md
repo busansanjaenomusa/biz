@@ -60,3 +60,4 @@ biz 사이트 「실무 소식」 게시판에 올릴 글의 원본을 관리하
 - 기존 실무 가이드 5편(`biz/guides/` 아래 labor-contract, four-insurances, annual-leave, severance-pay, dismissal-procedure)의 본문은 이 작업으로 바꾸지 않습니다.
 - 빌드 스크립트(`tools/build_posts.py`)는 파이썬 표준 라이브러리만 사용합니다. 외부 패키지를 추가하지 마세요.
 - 글 0편이거나 전부 `대기` 상태여도 정식 빌드가 깨지지 않습니다 — 목록 페이지에 "아직 게시된 글이 없습니다. 준비 중입니다." 문구가 표시됩니다.
+- 정식 빌드(`python3 tools/build_posts.py`)는 `통과` 글의 폴더를 새로 만들거나 덮어쓸 뿐, 이미 `biz/posts/<슬러그>/` 아래 생성된 폴더를 자동으로 지우지 않습니다. 글의 `review_status`를 `통과`에서 다시 `대기`로 되돌리거나 글을 삭제한 경우, 더 이상 목록에 없는 과거 글 폴더가 `biz/posts/<슬러그>/`에 남아 있지 않은지 직접 확인하고, 남아 있으면 `rm -r biz/posts/<슬러그>/`로 수동 삭제한 뒤 커밋합니다. `biz/posts/category/` 아래 분류별 모아보기 폴더(5개 고정)는 지우지 않습니다.
