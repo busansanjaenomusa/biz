@@ -4,7 +4,7 @@ date: 2026-12-22
 category: 임금·수당
 summary: 주휴수당은 상시근로자 수와 관계없이 적용됩니다. 소정근로시간 15시간 이상과 소정근로일 개근, 두 가지 요건을 확인합니다.
 asof: 2026-12
-review_status: 대기
+review_status: 통과
 image: weekly-holiday-pay.jpg
 image_alt: 햇살이 드는 창가에 놓인 주간 달력과 탁상시계
 ---
