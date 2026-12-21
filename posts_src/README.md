@@ -2,6 +2,20 @@
 
 biz 사이트 「실무 소식」 게시판에 올릴 글의 원본을 관리하는 폴더입니다.
 
+## 분류 (5개로 고정)
+
+게시판 분류는 아래 5개로 고정되어 있습니다. **분류는 이 5개 중 하나만** 쓸 수 있습니다 — 그 밖의 값을 `category`에 적으면 `tools/build_posts.py`가 빌드를 멈추고 오류 메시지를 냅니다.
+
+| 분류(한글, `category`에 적는 값) | 주소용 영문 슬러그 | 모아보기 페이지 |
+| --- | --- | --- |
+| 근로계약·채용 | `contract` | `/biz/posts/category/contract/` |
+| 임금·수당 | `wage` | `/biz/posts/category/wage/` |
+| 근로시간·휴가 | `hours-leave` | `/biz/posts/category/hours-leave/` |
+| 4대보험 | `insurance` | `/biz/posts/category/insurance/` |
+| 해고·퇴직 | `exit` | `/biz/posts/category/exit/` |
+
+새 분류가 필요하면 노무사님 승인 후 이 표와 `tools/build_posts.py`의 `CATEGORIES`를 함께 바꿉니다(혼자 추가하지 않습니다).
+
 ## 글 추가 절차
 
 1. **파일 생성**: `posts_src/YYYY-MM-DD-영문슬러그.md` 형식으로 새 파일을 만듭니다.
@@ -12,7 +26,7 @@ biz 사이트 「실무 소식」 게시판에 올릴 글의 원본을 관리하
    ---
    title: 글 제목
    date: 2026-12-22
-   category: 분류(예: 해고·계약, 임금, 적용범위)
+   category: 분류(위 5개 중 하나만: 근로계약·채용 / 임금·수당 / 근로시간·휴가 / 4대보험 / 해고·퇴직)
    summary: 목록·카드에 쓰일 한두 문장 요약
    asof: 2026-12
    review_status: 대기

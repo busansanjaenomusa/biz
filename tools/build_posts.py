@@ -22,6 +22,17 @@ POSTS_SRC = ROOT / "posts_src"
 BIZ = ROOT / "biz"
 SITE_BASE = "https://busansanjaenomusa.github.io/biz"
 
+# 분류는 이 5개로 고정한다 (한글 이름 -> 주소용 영문 슬러그). 순서가 메뉴·목록 노출 순서.
+CATEGORIES = [
+    ("근로계약·채용", "contract"),
+    ("임금·수당", "wage"),
+    ("근로시간·휴가", "hours-leave"),
+    ("4대보험", "insurance"),
+    ("해고·퇴직", "exit"),
+]
+CATEGORY_TO_SLUG = {name: slug for name, slug in CATEGORIES}
+CATEGORY_SLUG_TO_NAME = {slug: name for name, slug in CATEGORIES}
+
 NAV_HTML = """    <nav class="nav" aria-label="주요 메뉴">
       <a href="/biz/"{home_cur}>홈</a>
       <a href="/biz/about/"{about_cur}>소개</a>
@@ -158,6 +169,14 @@ def load_posts():
         slug = f.stem[11:] if re.match(r"^\d{4}-\d{2}-\d{2}-", f.stem) else f.stem
         meta["slug"] = slug
         meta["body_html"] = md_to_html(body)
+        category = meta.get("category", "")
+        if category not in CATEGORY_TO_SLUG:
+            allowed = ", ".join(name for name, _ in CATEGORIES)
+            sys.exit(
+                f"[오류] {f.name}: category '{category}' 는 허용되지 않습니다. "
+                f"허용되는 분류 5개 중 하나만 쓸 수 있습니다: {allowed}"
+            )
+        meta["category_slug"] = CATEGORY_TO_SLUG[category]
         posts.append(meta)
     posts.sort(key=lambda p: p.get("date", ""), reverse=True)
     return posts
@@ -220,9 +239,21 @@ def page_shell(title, description, canonical, current_nav, body_main, extra_head
 </html>"""
 
 
+def category_filter_bar(base_url, current_slug=None):
+    """목록/분류 페이지 맨 위에 두는 분류 5개(+전체) 링크 바."""
+    items = [f'<a class="cat-tab{" is-active" if current_slug is None else ""}" href="{base_url}/posts/">전체</a>']
+    for name, slug in CATEGORIES:
+        active = " is-active" if slug == current_slug else ""
+        items.append(f'<a class="cat-tab{active}" href="{base_url}/posts/category/{slug}/">{name}</a>')
+    return '      <nav class="cat-tabs" aria-label="분류">\n        ' + "\n        ".join(items) + "\n      </nav>"
+
+
 def render_post(post, base_url):
+    cat_name = post.get("category", "")
+    cat_slug = post.get("category_slug", "")
+    cat_label = f'<a href="{base_url}/posts/category/{cat_slug}/">{cat_name}</a>' if cat_slug else cat_name
     main = f"""  <section class="article-head wrap">
-    <p class="kicker">실무 소식 · {post.get('category', '')}</p>
+    <p class="kicker">실무 소식 · {cat_label}</p>
     <h1>{post['title']}</h1>
     <p class="summary">{post.get('summary', '')}</p>
   </section>
@@ -251,17 +282,20 @@ def render_post(post, base_url):
     )
 
 
-def render_post_list(posts, base_url, preview=False):
-    if posts:
-        cards = []
-        for idx, p in enumerate(posts, 1):
-            cards.append(f"""        <a class="card" href="{base_url}/posts/{p['slug']}/">
+def _post_cards(posts, base_url):
+    cards = []
+    for idx, p in enumerate(posts, 1):
+        cards.append(f"""        <a class="card" href="{base_url}/posts/{p['slug']}/">
           <span class="num">{idx}</span>
           <h3>{p['title']}</h3>
           <p>{p.get('summary', '')}</p>
         </a>""")
-        grid = "\n".join(cards)
-        list_block = f'      <div class="grid">\n{grid}\n      </div>'
+    return "\n".join(cards)
+
+
+def render_post_list(posts, base_url, preview=False):
+    if posts:
+        list_block = f'      <div class="grid">\n{_post_cards(posts, base_url)}\n      </div>'
     else:
         list_block = '      <p class="muted">아직 게시된 글이 없습니다. 준비 중입니다.</p>'
 
@@ -273,7 +307,8 @@ def render_post_list(posts, base_url, preview=False):
     <p class="kicker">실무 소식</p>
     <h1>사업주 실무 소식</h1>
     <p class="summary">노무사·봇이 사업주 눈높이에서 정리한 실무 Q&A를 올립니다. 글마다 검수 후 게시됩니다.</p>
-{preview_notice}  </section>
+{preview_notice}{category_filter_bar(base_url, current_slug=None)}
+  </section>
 
   <section class="section">
     <div class="wrap">
@@ -284,6 +319,38 @@ def render_post_list(posts, base_url, preview=False):
         "실무 소식 | 부산산재노무사 사업주 실무",
         "사업주·인사담당자를 위한 노무 실무 Q&A 게시판입니다.",
         f"{base_url}/posts/",
+        "posts",
+        main,
+    )
+
+
+def render_category_page(cat_name, cat_slug, posts, base_url, preview=False):
+    cat_posts = [p for p in posts if p.get("category_slug") == cat_slug]
+    if cat_posts:
+        list_block = f'      <div class="grid">\n{_post_cards(cat_posts, base_url)}\n      </div>'
+    else:
+        list_block = '      <p class="muted">아직 게시된 글이 없습니다. 준비 중입니다.</p>'
+
+    preview_notice = ""
+    if preview:
+        preview_notice = '  <p class="muted">⚠ 미리보기 빌드 — 검수 「대기」 글을 포함합니다. 이 폴더는 커밋 대상이 아닙니다.</p>\n'
+
+    main = f"""  <section class="article-head wrap">
+    <p class="kicker">실무 소식 · {cat_name}</p>
+    <h1>{cat_name}</h1>
+    <p class="summary">실무 소식 중 「{cat_name}」 분류 글만 모아봅니다.</p>
+{preview_notice}{category_filter_bar(base_url, current_slug=cat_slug)}
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+{list_block}
+    </div>
+  </section>"""
+    return page_shell(
+        f"{cat_name} | 실무 소식 | 부산산재노무사 사업주 실무",
+        f"사업주·인사담당자를 위한 노무 실무 Q&A 게시판 — {cat_name} 분류.",
+        f"{base_url}/posts/category/{cat_slug}/",
         "posts",
         main,
     )
@@ -409,6 +476,8 @@ def build_sitemap(biz_dir, posts, preview=False):
         f"{SITE_BASE}/guides/dismissal-procedure/",
         f"{SITE_BASE}/posts/",
     ]
+    for _, slug in CATEGORIES:
+        urls.append(f"{SITE_BASE}/posts/category/{slug}/")
     for p in posts:
         urls.append(f"{SITE_BASE}/posts/{p['slug']}/")
     urls.append(f"{SITE_BASE}/privacy/")
@@ -421,7 +490,29 @@ def build_sitemap(biz_dir, posts, preview=False):
     (biz_dir / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def build_category_pages(posts_dir, posts, base_url, preview=False):
+    """분류 5개 각각의 모아보기 페이지를 posts_dir/category/<영문>/index.html 로 생성."""
+    for cat_name, cat_slug in CATEGORIES:
+        cdir = posts_dir / "category" / cat_slug
+        cdir.mkdir(parents=True, exist_ok=True)
+        (cdir / "index.html").write_text(
+            render_category_page(cat_name, cat_slug, posts, base_url, preview=preview),
+            encoding="utf-8",
+        )
+
+
+USAGE = """사용법:
+  python3 tools/build_posts.py            # 통과 글만 정식 빌드 (biz/ 아래)
+  python3 tools/build_posts.py --preview  # 대기 글 포함 미리보기 (preview/ 아래, git 커밋 안 함)
+  python3 tools/build_posts.py --help     # 이 사용법만 출력 (빌드를 실행하지 않음)
+"""
+
+
 def main():
+    if "--help" in sys.argv or "-h" in sys.argv:
+        print(USAGE)
+        return
+
     preview = "--preview" in sys.argv
     all_posts = load_posts()
 
@@ -452,6 +543,7 @@ def main():
         (pdir / "index.html").write_text(render_post(p, base_url), encoding="utf-8")
 
     (posts_dir / "index.html").write_text(render_post_list(posts, base_url, preview=preview), encoding="utf-8")
+    build_category_pages(posts_dir, posts, base_url, preview=preview)
 
     if preview:
         home_path = (ROOT / "preview" / "biz" / "index.html")

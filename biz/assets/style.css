@@ -99,6 +99,13 @@ h2.title { font-size: 24px; margin: 0 0 20px; }
 .card h3 { font-size: 17.5px; margin: 0 0 6px; }
 .card p { margin: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
 
+/* 게시판 분류 탭 */
+.cat-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.cat-tab { display: inline-block; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 14.5px; transition: border-color .15s, background .15s; }
+.cat-tab:hover { border-color: var(--brand); }
+.cat-tab.is-active { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .cat-tab.is-active { color: #0f1411; } }
+
 /* checklist */
 .checklist { list-style: none; margin: 0; padding: 0; }
 .checklist li { position: relative; padding: 10px 0 10px 30px; border-bottom: 1px dashed var(--line); }
