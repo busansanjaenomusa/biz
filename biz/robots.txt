@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /biz/
+Disallow:
 
 Sitemap: https://busansanjaenomusa.github.io/biz/sitemap.xml
