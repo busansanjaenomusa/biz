@@ -4,7 +4,7 @@ date: 2026-12-22
 category: 근로시간·휴가
 summary: 점심을 먹다 손님이 오면 누가 계산대로 가야 하나요? 매장 근무표에서 휴게와 대기를 구별하는 방법을 짚어봅니다.
 asof: 2026-12
-review_status: 대기
+review_status: 통과
 image: shop-break-time.jpg
 image_alt: 매장 카운터에 놓인 녹색 끈을 두른 도시락과 황동 호출 벨
 ---
