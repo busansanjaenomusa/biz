@@ -4,7 +4,7 @@ date: 2026-12-23
 category: 4대보험
 summary: 직원의 산재 신청에 회사가 이견이 있을 때, 직원에게 줄 자료와 근로복지공단에 낼 의견을 구분해 봅니다.
 asof: 2026-12-23
-review_status: 대기
+review_status: 통과
 image: workers-comp-records.jpg
 image_alt: 원목 책상 위에 놓인 짙은 녹색 끈이 달린 출입카드
 ---
