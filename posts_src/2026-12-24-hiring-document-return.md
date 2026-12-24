@@ -4,7 +4,7 @@ date: 2026-12-24
 category: 근로계약·채용
 summary: 온라인으로 지원했어도 면접 때 회사가 요구해 받은 종이 서류는 따로 봅니다. 반환을 청구할 수 있는 기간과 회사가 발송해야 하는 기한도 다릅니다.
 asof: 2026-12
-review_status: 대기
+review_status: 통과
 image: hiring-document-return.jpg
 image_alt: 밝은 나무 책상 위에 짙은 녹색 스티커로 봉한 크림색 서류 봉투
 ---
