@@ -4,7 +4,7 @@ date: 2026-12-25
 category: 임금·수당
 summary: 임금명세서는 문자로 보낼 수 있습니다. 매달 같은 기본급과 출근일수에 따라 달라지는 식대를 예로 들어 어디까지 적어야 하는지 살펴봅니다.
 asof: 2026-12
-review_status: 대기
+review_status: 통과
 image: pay-slip-by-text.jpg
 image_alt: 밝은 나무 책상 위에 놓인 봉투와 화면이 꺼진 스마트폰
 ---
