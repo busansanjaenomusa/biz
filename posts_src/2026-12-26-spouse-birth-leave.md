@@ -4,7 +4,7 @@ date: 2026-12-26
 category: 근로시간·휴가
 summary: 말로만 들었어도 회사가 먼저 휴가 일정을 물어야 합니다. 출산 전에 쓸 수 있는 첫날과 출산 후 사용기한은 서로 다른 날짜를 기준으로 계산합니다.
 asof: 2026-12
-review_status: 대기
+review_status: 통과
 image: spouse-birth-leave.jpg
 image_alt: 햇빛이 드는 원목 책상 위 서류철에 나란히 놓인 아이보리색 아기 털신 한 켤레
 ---
