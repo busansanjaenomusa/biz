@@ -5,8 +5,6 @@ category: 해고·퇴직
 summary: 근무 기간과 담당 업무만 요청했다면 퇴직 사유와 연봉은 빼고 발급해야 합니다. 회사 양식에 해당 칸이 있어도 마찬가지입니다.
 asof: 2026-12
 review_status: 대기
-image: employment-certificate.jpg
-image_alt: 밝은 나무 책상 위 서류 봉투에 끼운 빈 종이와 초록색 집게
 ---
 
 “작년에 퇴직한 직원이 근무 기간과 담당 업무만 적어 달랍니다. 인사 프로그램에서 경력증명서를 뽑으면 퇴직 사유까지 나오는데, 그대로 보내도 될까요?”
@@ -22,7 +20,9 @@ image_alt: 밝은 나무 책상 위 서류 봉투에 끼운 빈 종이와 초록
 - [ ] 입사일부터 퇴직할 때까지 계속해서 30일 이상 근무했습니까?
 - [ ] 퇴직 후 3년 이내에 청구했습니까?
 
-여기서 3년은 퇴직자가 청구할 수 있는 기간입니다. 회사가 발급할 때까지 기다려도 되는 기간이 아닙니다. 두 요건을 갖췄다면 매주 금요일에 증명서를 모아 처리하는 회사라도 그날까지 미뤄서는 안 됩니다.
+여기서 3년은 퇴직자가 청구할 수 있는 기간입니다. 회사가 발급할 때까지 기다려도 되는 기간이 아닙니다. 두 요건을 갖췄다면 매주 금요일에 증명서를 모아 처리하는 회사라도 그날까지 미뤄서는 안 됩니다. 고용노동부는 ‘즉시’를 사실관계를 확인하고 발급 절차를 밟는 데 통상 필요한 최소한의 시간 안으로 봅니다.
+
+상시 근로자가 4명 이하인 사업장도 마찬가지입니다. 증명서를 즉시 내주지 않거나 근로자가 요구하지 않은 사항을 적으면 500만 원 이하의 과태료가 부과될 수 있습니다.
 
 ## 회사 양식에 있는 칸을 비워도 되나요?
 
@@ -64,6 +64,10 @@ image_alt: 밝은 나무 책상 위 서류 봉투에 끼운 빈 종이와 초록
 <li>근로기준법 시행령 제19조(사용증명서의 청구) — <a href="https://www.law.go.kr/법령/근로기준법시행령/제19조" target="_blank" rel="noopener">국가법령정보센터</a></li>
 <li>퇴직 후 근무경력확인서 발급 — <a href="https://1350.moel.go.kr/rtmview.do?id=1000012440" target="_blank" rel="noopener">고용노동부 1350 상담</a></li>
 <li>사용증명서의 법정 양식 유무 — <a href="https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202506230145213810994" target="_blank" rel="noopener">고용노동부 빠른인터넷상담</a></li>
+<li>근로기준법 제116조제2항제2호(과태료) — <a href="https://www.law.go.kr/법령/근로기준법/제116조" target="_blank" rel="noopener">국가법령정보센터</a></li>
+<li>근로기준법 시행령 제7조 및 별표 1(상시 4명 이하 사업장 적용 범위) — <a href="https://www.law.go.kr/법령/근로기준법시행령/제7조" target="_blank" rel="noopener">국가법령정보센터</a></li>
+<li>‘즉시’의 의미(근로기준정책과-2304, 2020. 6. 9.) — <a href="https://labor.moel.go.kr/cmmt/iqrs_detail.do?id=20765" target="_blank" rel="noopener">고용노동부 질의회시</a></li>
+<li>부서명만 표시되는 양식과 담당 업무 기재 방법 — <a href="https://www.moel.go.kr/minwon/fastcounsel/fastcounselView.do?inetDcssMngId=202306271538043951000" target="_blank" rel="noopener">고용노동부 빠른인터넷상담</a></li>
 </ul>
 </div>
 
