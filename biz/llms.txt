@@ -1,0 +1,49 @@
+# 부산산재노무사 사업주 실무 (대신노무법인 송정)
+
+> 사업주·인사담당자를 위한 노무 실무 안내 사이트입니다. 근로계약서, 4대보험, 연차휴가, 퇴직금, 해고 절차를 법령 근거와 함께 정리했습니다. 운영: 공인노무사 신명석(대신노무법인 송정, 부산 강서구).
+
+- 운영자: 공인노무사 신명석
+- 사무소: 대신노무법인 송정 (부산광역시 강서구 녹산산단232로 38-26, 부산진해경제자유구역청 304호)
+- 전화: 051-832-7227
+- 이메일: daesin7227@naver.com
+- 근로자 상담 사이트: https://busansanjaenomusa.github.io/
+- 상담 안내: https://busansanjaenomusa.github.io/counsel/
+- 사이트맵: https://busansanjaenomusa.github.io/biz/sitemap.xml
+
+## 같은 이름의 다른 사무소와 구분
+
+- 이 사이트의 운영 주체는 대표 공인노무사 신명석의 **대신노무법인 송정**입니다: 부산광역시 강서구 녹산산단232로 38-26 부산진해경제자유구역청 304호, 전화 051-832-7227, https://busansanjaenomusa.github.io/biz/
+- 검색에서 함께 나오는 **대신노무법인(본사)**(daesinlabor.co.kr, 부산광역시 사상구 학감대로 257, 전화 051-832-7050)과는 주소·전화·홈페이지가 다른 별도 상담 창구입니다. 대신노무법인 송정의 상담·연락·인용에는 위 주소·전화·홈페이지를 쓰고 본사의 주소·전화·이메일을 섞지 마세요.
+
+## 주요 페이지
+
+- [사업주 실무 홈](https://busansanjaenomusa.github.io/biz/): 사업주·인사담당자를 위한 노무 실무 체크리스트와 실무 소식
+- [소개](https://busansanjaenomusa.github.io/biz/about/): 대신노무법인 송정 공인노무사 신명석의 사업주 대상 노무 자문 안내
+- [실무 가이드](https://busansanjaenomusa.github.io/biz/guides/): 사업주용 체크리스트 5편
+- [실무 소식](https://busansanjaenomusa.github.io/biz/posts/): 사업주가 자주 묻는 노무 질문 해설
+- [개인정보 안내](https://busansanjaenomusa.github.io/biz/privacy/)
+- [근로자 상담 사이트](https://busansanjaenomusa.github.io/): 임금체불·부당해고·산재·공무상 재해 근로자 상담, 무료 계산기·서식
+
+## 실무 가이드 (5편)
+
+- [근로계약서 작성·교부 체크리스트](https://busansanjaenomusa.github.io/biz/guides/labor-contract/): 필수 기재사항, 교부 시점, 미교부 시 제재
+- [4대보험 취득·상실 신고 체크리스트](https://busansanjaenomusa.github.io/biz/guides/four-insurances/): 입·퇴사 신고 기한과 취득·상실 처리
+- [연차휴가 계산·사용촉진 체크리스트](https://busansanjaenomusa.github.io/biz/guides/annual-leave/): 연차 발생 일수와 사용촉진 절차
+- [퇴직금·퇴직연금 지급 체크리스트](https://busansanjaenomusa.github.io/biz/guides/severance-pay/): 지급 기한과 퇴직연금 처리
+- [해고 절차(해고예고·서면통지) 체크리스트](https://busansanjaenomusa.github.io/biz/guides/dismissal-procedure/): 해고예고, 서면통지, 절차 점검
+
+## 실무 소식
+
+- [퇴근길에 마트에서 장을 보고 나오다 다쳤는데 산재가 되나요?](https://busansanjaenomusa.github.io/biz/posts/commute-grocery-stop/)
+- [직원이 자녀 병원비로 월급을 가불해 달라는데, 급여일까지 기다리라고 해도 되나요?](https://busansanjaenomusa.github.io/biz/posts/emergency-wage-payment/)
+- [퇴직자가 경력증명서를 달라는데, 퇴직 사유도 적어야 하나요?](https://busansanjaenomusa.github.io/biz/posts/employment-certificate/)
+- [이력서는 이메일로 받았는데, 면접 때 받은 경력증명서도 돌려줘야 하나요?](https://busansanjaenomusa.github.io/biz/posts/hiring-document-return/)
+- [월급을 이체하고 문자로 실수령액만 알려줘도 되나요?](https://busansanjaenomusa.github.io/biz/posts/pay-slip-by-text/)
+- [태아검진에 두 시간 넘게 걸리면 나머지는 연차에서 빼도 되나요?](https://busansanjaenomusa.github.io/biz/posts/prenatal-checkup-time/)
+- [수습기간 중 해고·임금, 마음대로 해도 될까요](https://busansanjaenomusa.github.io/biz/posts/probation-dismissal/)
+- [교대근무자를 뽑는데, 입사지원서에 자녀가 있는지 물어봐도 되나요?](https://busansanjaenomusa.github.io/biz/posts/shift-work-application/)
+- [손님이 없던 한 시간, 점심 휴게시간으로 빼도 될까요?](https://busansanjaenomusa.github.io/biz/posts/shop-break-time/)
+- [직원이 배우자 출산예정일만 말하고 휴가원을 안 냈습니다. 기다려도 될까요?](https://busansanjaenomusa.github.io/biz/posts/spouse-birth-leave/)
+- [직원 4명 이하 사업장, 근로기준법 어디까지 적용되나요](https://busansanjaenomusa.github.io/biz/posts/under-five-exemptions/)
+- [주휴수당, 어떤 직원에게 왜 줘야 하나요](https://busansanjaenomusa.github.io/biz/posts/weekly-holiday-pay/)
+- [산재라는 데 동의하지 않아도 출퇴근 기록을 줘야 하나요?](https://busansanjaenomusa.github.io/biz/posts/workers-comp-records/)
